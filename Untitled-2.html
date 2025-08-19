@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>World Clock Custom Dropdown</title>
+  <style>
+    body {
+      background: linear-gradient(135deg, #4d4d4d, #000000); /* gradient background */
+      color: white;
+      font-family: Arial, Helvetica, sans-serif;
+      text-align: center;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+
+    #clock {
+      font-size: 15vw;
+      font-weight: bold;
+      letter-spacing: 0.5vw;
+      margin-top: 20px;
+      background: linear-gradient(90deg, red, orange, yellow, rgb(35, 247, 35), rgb(253, 5, 5));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-align: center;
+        background-size: 400% 100%;
+    animation: gradientMove 20s linear infinite;
+    }
+
+    @keyframes gradientMove {
+  0% { background-position: 0% 0%; }
+  100% { background-position: 100% 0%; }
+}
+
+    #cityName {
+      font-size: 1.5em;
+      color: #ccc;
+      margin-top: 10px;
+    }
+
+    /* Custom dropdown container */
+  .dropdown {
+  position: relative;
+  display: inline-block;
+  margin-top: 20px;
+  font-size: 1.5em;
+  font-weight: bold;
+  cursor: pointer;
+  color: rgba(255, 255, 255, 0.5);
+  user-select: none;
+  min-width: 220px; /* make wider */
+}
+
+.dropdown-toggle {
+  padding: 0.8em 1.5em;
+  border: none;
+  background: transparent
+  border-radius: 5px;
+  width: 100%; /* match container width */
+  box-sizing: border-box;
+}
+
+.dropdown-options {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  background: rgba(0,0,0,0.5);
+  border-radius: 5px;
+  width: 100%; /* match container width */
+  z-index: 10;
+  text-align: left;
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+
+    .dropdown-options div {
+      padding: 0.5em 1em;
+      cursor: pointer;
+    }
+
+    .dropdown-options div:hover {
+      background: transparent
+    }
+  </style>
+</head>
+<body>
+
+  <div class="dropdown" id="cityDropdown">
+    <div class="dropdown-toggle" id="selectedCity">Tokyo</div>
+    <div class="dropdown-options" id="dropdownOptions">
+      <div data-tz="Asia/Tokyo">Tokyo</div>
+      <div data-tz="Asia/Jakarta">Jakarta</div>
+      <div data-tz="Asia/Hong_Kong">Hong Kong</div>
+      <div data-tz="Asia/Kolkata">Bengaluru</div>
+      <div data-tz="Europe/London">London</div>
+      <div data-tz="America/New_York">New York</div>
+      <div data-tz="America/Los_Angeles">Los Angeles</div>
+    </div>
+  </div>
+
+  <div id="clock"></div>
+
+  <script>
+    const clock = document.getElementById("clock");
+    const cityName = document.getElementById("cityName");
+    const selectedCity = document.getElementById("selectedCity");
+    const dropdown = document.getElementById("cityDropdown");
+    const optionsContainer = document.getElementById("dropdownOptions");
+    let selectedTz = "Asia/Tokyo";
+
+    // Toggle dropdown
+    selectedCity.addEventListener("click", () => {
+      optionsContainer.style.display = optionsContainer.style.display === "block" ? "none" : "block";
+    });
+
+    // Select a city
+    optionsContainer.querySelectorAll("div").forEach(option => {
+      option.addEventListener("click", () => {
+        selectedCity.textContent = option.textContent;
+        selectedTz = option.dataset.tz;
+        optionsContainer.style.display = "none";
+      });
+    });
+
+    // Update clock every second
+    function updateClock() {
+      const now = new Date().toLocaleTimeString('en-US', {
+        timeZone: selectedTz,
+        hour12: false,
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
+      });
+      clock.textContent = now;
+    }
+
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // Close dropdown if clicked outside
+    window.addEventListener("click", (e) => {
+      if (!dropdown.contains(e.target)) {
+        optionsContainer.style.display = "none";
+      }
+    });
+  </script>
+</body>
+</html>
